@@ -1,0 +1,27 @@
+name: Build and publish GOWA dashboard
+on:
+  push:
+    branches: [main]
+    paths: ['gowa-ui.html', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare release asset
+        run: |
+          cp gowa-ui.html gowa-ui-release.html
+          mv gowa-ui-release.html gowa-ui.html
+          sha256sum gowa-ui.html > gowa-ui.html.sha256
+      - name: Publish latest dashboard
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: GOWA Dashboard v1.0.${{ github.run_number }}
+          files: |
+            gowa-ui.html
+            gowa-ui.html.sha256
+          make_latest: true
