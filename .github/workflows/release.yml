@@ -16,6 +16,18 @@ jobs:
           cp gowa-ui.html gowa-ui-release.html
           mv gowa-ui-release.html gowa-ui.html
           sha256sum gowa-ui.html > gowa-ui.html.sha256
+      - name: Validate dashboard JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('gowa-ui.html').read_text()
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          if len(scripts) != 1:
+              raise SystemExit('Expected exactly one dashboard script')
+          Path('/tmp/gowa-ui.js').write_text(scripts[0])
+          PY
+          node --check /tmp/gowa-ui.js
       - name: Publish latest dashboard
         uses: softprops/action-gh-release@v2
         with:
